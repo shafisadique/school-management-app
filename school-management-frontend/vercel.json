@@ -2,7 +2,7 @@
 {
   "framework": null,
   "buildCommand": "npm run build",
-  "outputDirectory": "dist/mantis-free-angular-admin-template/browser",
+  "outputDirectory": "dist",
   "rewrites": [
     {
       "source": "/(.*)",
