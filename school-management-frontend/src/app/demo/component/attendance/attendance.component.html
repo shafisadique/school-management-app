@@ -1,0 +1,328 @@
+<!-- attendance.component.html -->
+<div class="attendance-container">
+  <!-- Header Section -->
+  <div class="header-section">
+    <div class="header-card">
+      <h1 class="title">Mark Attendance</h1>
+      <p class="subtitle">Take daily attendance quickly and efficiently for your classes.</p>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-primary spinner-large" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+
+  <!-- Main Attendance Card -->
+  <div class="controls-card mb-4" *ngIf="!loading">
+    <form [formGroup]="attendanceForm" (ngSubmit)="onSubmit()">
+      <div class="form-grid">
+        <!-- Class Selection -->
+        <div class="form-group">
+          <label class="form-label">Class <span class="text-danger">*</span></label>
+          <select class="form-select" formControlName="classId" (change)="onClassChange()">
+            <option value="" disabled>Select Class</option>
+            <option *ngFor="let cls of getClasses()" [value]="cls._id">
+              {{ cls.name }} ({{ getSubjectNames(cls.taughtSubjects) }})
+            </option>
+          </select>
+        </div>
+
+        <!-- Subject Selection -->
+        <div class="form-group">
+          <label class="form-label">Subject <span class="text-danger">*</span></label>
+          <select class="form-select" formControlName="subjectId">
+            <option value="" disabled>Select Subject</option>
+            <option *ngFor="let sub of getSubjects()" [value]="sub._id">{{ sub.name }}</option>
+          </select>
+        </div>
+
+        <!-- Date -->
+        <div class="form-group">
+          <label class="form-label">Date <span class="text-danger">*</span></label>
+          <input type="date" class="form-control" formControlName="date" />
+          <div class="text-danger small mt-1" *ngIf="attendanceForm.get('date')?.touched && attendanceForm.get('date')?.errors?.['notToday']">
+            Only today's date is allowed
+          </div>
+        </div>
+      </div>
+
+      <!-- Authorization Warning -->
+      <div *ngIf="attendanceForm.get('classId')?.value && !canMarkAttendance" class="alert alert-warning alert-modern">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        You are not authorized to mark attendance for this class.
+      </div>
+
+      <!-- Students Table -->
+        <div *ngIf="students.length > 0" class="table-section mt-4">
+          <div class="table-header">
+            <h5 class="mb-0">
+              <i class="fas fa-users me-2"></i>
+              Students ({{ students.length }})
+            </h5>
+            <div class="legend">
+              <span class="legend-item present">Present</span>
+              <span class="legend-item absent">Absent</span>
+              <span class="legend-item late">Late</span>
+            </div>
+          </div>
+
+          <!-- Desktop: Table -->
+          <div class="table-responsive" *ngIf="windowWidth > 768">
+            <table class="table professional-table table-hover">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Student Name</th>
+                  <th>Roll No</th>
+                  <th class="text-center">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let student of studentsWithAvatar; let i = index" class="student-row">
+                  <td class="index">{{ i + 1 }}</td>
+                  <td class="student-name-cell">
+                    <div class="d-flex align-items-center">
+                      <div class="avatar-sm me-3">
+                        <img 
+                          [src]="student.avatarUrl" 
+                          alt="{{ student.name }}" 
+                          class="avatar-img"
+                          (error)="handleImageError($event, student)">
+                        <span class="initials-overlay">
+                          {{ student.initials }}
+                        </span>
+                      </div>
+                      <div class="student-name">{{ student.name }}</div>
+                    </div>
+                  </td>
+                  <td class="roll-no text-center">{{ student.rollNo || '—' }}</td>
+                  <td class="status-cell text-center">
+                    <select 
+                      class="form-select form-select-sm status-select"
+                      [value]="getAttendanceStatus(student._id)"
+                      (change)="updateAttendanceStatus(student._id, $event)"
+                      [disabled]="!canMarkAttendance">
+                      <option value="Present">Present</option>
+                      <option value="Absent">Absent</option>
+                      <option value="Late">Late</option>
+                    </select>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mobile: Cards (No Borders Inside) -->
+          <div class="mobile-students-container" *ngIf="windowWidth <= 768">
+            <div *ngFor="let student of studentsWithAvatar; let i = index" class="student-card">
+              <div class="card-content">
+                <div class="left-section">
+                  <div class="avatar-container">
+                    <div class="avatar-circle">
+                      <img 
+                        [src]="student.avatarUrl" 
+                        alt="{{ student.name }}" 
+                        class="avatar-img"
+                        (error)="handleImageError($event, student)">
+                      <span class="initials-overlay">
+                        {{ student.initials }}
+                      </span>
+                    </div>
+                  </div>
+                  <div class="name-roll-container">
+                    <div class="student-name">{{ student.name }}</div>
+                    <div class="roll-no">Roll No: {{ student.rollNo || '—' }}</div>
+                  </div>
+                </div>
+                <div class="right-section">
+                  <label class="status-label">Status:</label>
+                  <select 
+                    class="status-dropdown"
+                    [value]="getAttendanceStatus(student._id)"
+                    (change)="updateAttendanceStatus(student._id, $event)"
+                    [disabled]="!canMarkAttendance">
+                    <option value="Present">Present</option>
+                    <option value="Absent">Absent</option>
+                    <option value="Late">Late</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      <!-- Action Buttons -->
+      <div class="action-buttons mt-4">
+        <button type="button" class="btn-material btn-secondary" 
+                (click)="goToMonthlyAttendance()"
+                [disabled]="!selectedClassId || !attendanceForm.value.subjectId">
+          <i class="fas fa-calendar-alt me-2"></i>View Monthly
+        </button>
+        <button type="submit" class="btn-material btn-primary" 
+                [disabled]="attendanceForm.invalid || loading || !canMarkAttendance || students.length === 0">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+          <i class="fas fa-check-circle me-2" *ngIf="!loading"></i>
+          {{ loading ? 'Marking Attendance...' : 'Mark Attendance' }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Attendance History -->
+  <!-- Attendance History -->
+<div class="history-section" *ngIf="attendanceHistory.length > 0">
+  <div class="section-title">
+    <i class="fas fa-history me-2"></i>Recent Attendance Records
+  </div>
+
+  <!-- Desktop: Table -->
+  <div class="history-table-responsive" *ngIf="windowWidth > 768">
+    <table class="table professional-table table-sm">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Class</th>
+          <th>Subject</th>
+          <th>Present</th>
+          <th>Absent</th>
+          <th>Late</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let record of attendanceHistory | slice:0:10">
+          <td>{{ record.date | date:'dd MMM yyyy' }}</td>
+          <td>{{ record.classId?.name }}</td>
+          <td>{{ record.subjectId?.name }}</td>
+          <td><span class="badge bg-success">{{ countStatus(record, 'Present') }}</span></td>
+          <td><span class="badge bg-danger">{{ countStatus(record, 'Absent') }}</span></td>
+          <td><span class="badge bg-warning text-dark">{{ countStatus(record, 'Late') }}</span></td>
+          <td>
+            <button class="btn btn-sm btn-outline-info" 
+                    (click)="openEditModal(editModal, record)"
+                    [disabled]="!isToday(record.date) || !canMarkAttendance">
+              <i class="fas fa-edit"></i>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Mobile: Cards -->
+  <div class="mobile-history-container" *ngIf="windowWidth <= 768">
+    <div *ngFor="let record of attendanceHistory | slice:0:10" class="history-card">
+      <div class="card-header">
+        <div class="date-class">
+          <div class="record-date">{{ record.date | date:'dd MMM yyyy' }}</div>
+          <div class="record-class">{{ record.classId?.name }}</div>
+        </div>
+        <div class="record-subject">{{ record.subjectId?.name }}</div>
+      </div>
+      <div class="card-body">
+        <div class="stats-grid">
+          <div class="stat-item">
+            <span class="stat-label">Present</span>
+            <span class="stat-value bg-success">{{ countStatus(record, 'Present') }}</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Absent</span>
+            <span class="stat-value bg-danger">{{ countStatus(record, 'Absent') }}</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Late</span>
+            <span class="stat-value bg-warning text-dark">{{ countStatus(record, 'Late') }}</span>
+          </div>
+        </div>
+        <button class="edit-btn" 
+                (click)="openEditModal(editModal, record)"
+                [disabled]="!isToday(record.date) || !canMarkAttendance">
+          <i class="fas fa-edit"></i> Edit
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- Edit Modal - PERFECT VERSION (Only 2 fixes needed) -->
+<ng-template #editModal let-modal>
+  <div class="custom-modal-container">
+    <div class="custom-modal-dialog">
+      <div class="custom-modal">
+        <div class="custom-modal-header">
+          <h5 class="custom-modal-title">
+            Edit Attendance
+          </h5>
+          <button class="custom-modal-close" (click)="modal.dismiss()">
+            ×
+          </button>
+        </div>
+
+        <div class="custom-modal-body">
+          <div class="mb-4 text-center">
+            <h6><strong>Class:</strong> {{ selectedAttendance?.classId?.name }}</h6>
+            <h6><strong>Subject:</strong> {{ selectedAttendance?.subjectId?.name }}</h6>
+            <h6><strong>Date:</strong> {{ selectedAttendance?.date | date:'dd MMM yyyy' }}</h6>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-bordered align-middle">
+              <thead class="table-primary">
+                <tr>
+                  <th width="60">#</th>
+                  <th>Name</th>
+                  <th width="100">Roll No</th>
+                  <th width="140">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let s of selectedAttendance?.students; let i = index">
+                  <td class="text-center">{{ i + 1 }}</td>
+                  <td>
+                    <div class="d-flex align-items-center">
+                      <div class="avatar-sm me-2">
+                        <span class="initials-overlay">
+                          {{ getInitials(s.studentId?.name) }}
+                        </span>
+                      </div>
+                      <strong>{{ s.studentId?.name || 'Unknown' }}</strong>
+                    </div>
+                  </td>
+                  <td class="text-center fw-bold">{{ s.studentId?.rollNo || '—' }}</td>
+                  <td>
+                    <!-- THIS WAS THE BUG: Use ngModel + (ngModelChange) -->
+                    <select 
+                      class="form-select form-select-sm"
+                      [(ngModel)]="selectedAttendance.students[i].status"
+                      [ngModelOptions]="{standalone: true}">
+                      <option value="Present">Present</option>
+                      <option value="Absent">Absent</option>
+                      <option value="Late">Late</option>
+                    </select>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="custom-modal-footer">
+          <button class="btn-close-modal btn-secondary" (click)="modal.dismiss()">
+            Cancel
+          </button>
+          <button 
+            class="btn-close-modal btn-primary" 
+            (click)="onEditSubmit(modal)" 
+            [disabled]="loading">
+            <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+            Save Changes
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>

@@ -1,0 +1,135 @@
+<div class="assignments-wrapper">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <div>
+        <h1 class="page-title">My Assignments</h1>
+        <p class="page-subtitle">Stay on top of your tasks and submissions</p>
+      </div>
+      <div class="header-badge">
+        <span class="badge-gradient">
+          {{ assignments.length }} Assignment{{ assignments.length !== 1 ? 's' : '' }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner-large"></div>
+    <p>Loading your assignments...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error" class="error-card">
+    <div class="error-icon">Warning</div>
+    <h3>Unable to load assignments</h3>
+    <p>{{ error }}</p>
+    <button class="btn-retry" (click)="retryLoad()">
+      <span *ngIf="!refreshing">Retry</span>
+      <span *ngIf="refreshing">Retrying...</span>
+    </button>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading && !error && assignments.length === 0" class="empty-state">
+    <div class="empty-icon">Book</div>
+    <h3>No Assignments Yet</h3>
+    <p>Your teachers haven't posted any assignments for this session.</p>
+    <p class="text-sm text-gray-500">Check back soon!</p>
+  </div>
+
+  <!-- Assignments List -->
+  <div *ngIf="assignments.length > 0" class="assignments-container">
+
+    <!-- Mobile: Cards -->
+    <div class="mobile-view">
+      <div *ngFor="let a of assignments" 
+           class="assignment-card-mobile"
+           [ngClass]="getStatusClass(a)"
+           (click)="viewDetails(a._id)">
+        <div class="card-header">
+          <h3 class="title">{{ a.title }}</h3>
+          <span class="status-badge" [ngClass]="getBadgeClass(a)">
+            {{ getStatusText(a) }}
+          </span>
+        </div>
+
+        <p class="description" [innerHTML]="a.description | slice:0:120"></p>
+
+        <div class="meta-grid">
+          <div class="meta-item">
+            <span class="label">Subject</span>
+            <span class="value">{{ a.subjectId.name }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="label">Class</span>
+            <span class="value">{{ a.classId.name }}</span>
+          </div>
+        </div>
+
+        <div class="due-date" [class.overdue]="a.isOverdue">
+          <strong>Due:</strong> {{ formatDate(a.dueDate) }}
+          <span *ngIf="a.isOverdue" class="overdue-tag">
+            Overdue by {{ abs(a.daysUntilDue) }} day{{ abs(a.daysUntilDue) === 1 ? '' : 's' }}
+          </span>
+          <span *ngIf="!a.isOverdue && a.daysUntilDue > 0" class="due-soon">
+            {{ a.daysUntilDue }} day{{ a.daysUntilDue === 1 ? '' : 's' }} left
+          </span>
+        </div>
+
+        <button class="btn-view-details">
+          View Details
+        </button>
+      </div>
+    </div>
+
+    <!-- Desktop: Table -->
+    <div class="desktop-view">
+      <div class="table-card">
+        <table class="assignments-table">
+          <thead>
+            <tr>
+              <th>Assignment</th>
+              <th>Subject</th>
+              <th>Class</th>
+              <th>Due Date</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let a of assignments" 
+                [ngClass]="getStatusClass(a)"
+                class="hover-row">
+              <td>
+                <div class="title">{{ a.title }}</div>
+                <div class="description-sm">{{ a.description | slice:0:80 }}...</div>
+              </td>
+              <td><strong>{{ a.subjectId.name }}</strong></td>
+              <td>{{ a.classId.name }}</td>
+              <td>
+                <div [class.text-red-600]="a.isOverdue" class="font-medium">
+                  {{ formatDate(a.dueDate) }}
+                </div>
+                <div *ngIf="a.isOverdue" class="text-xs text-red-600 mt-1">
+                  Overdue {{ abs(a.daysUntilDue) }} day{{ abs(a.daysUntilDue) === 1 ? '' : 's' }}
+                </div>
+              </td>
+              <td>
+                <span class="status-pill" [ngClass]="getBadgeClass(a)">
+                  {{ getStatusText(a) }}
+                </span>
+              </td>
+              <td>
+                <button class="btn-action" (click)="viewDetails(a._id)">
+                  View
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

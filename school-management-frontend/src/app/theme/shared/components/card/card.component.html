@@ -1,0 +1,9 @@
+<div class="card" [ngClass]="cardClass()" [style.background]="backgroundColor">
+  @if (showHeader()) {
+  }
+  @if (showContent()) {
+    <div class="card-body" [ngClass]="blockClass()" [style.padding.px]="padding()">
+      <ng-content></ng-content>
+    </div>
+  }
+</div>

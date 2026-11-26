@@ -1,0 +1,251 @@
+/* exam-list.component.scss — 100% MATCH WITH YOUR STUDENT PAGE (Purple-Blue Premium Design) */
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css');
+
+$primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+$card-bg: rgba(255, 255, 255, 0.95);
+$border-color: #e5e7eb;
+$shadow-light: 0 2px 4px -1px rgba(0, 0, 0, 0.08), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
+$shadow-hover: 0 8px 25px rgba(102, 126, 234, 0.15);
+$border-radius: 12px;
+
+.container-fluid {
+  padding: 16px;
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  min-height: 100vh;
+}
+
+// Header Card
+.header-section {
+  margin-bottom: 20px;
+
+  .header-card {
+    background: $card-bg;
+    backdrop-filter: blur(10px);
+    border-radius: $border-radius;
+    padding: 24px;
+    box-shadow: $shadow-light;
+    border: 1px solid $border-color;
+    text-align: center;
+
+    .title {
+      font-size: 1.8rem;
+      font-weight: 600;
+      background: $primary-gradient;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin: 0 0 8px 0;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: #6b7280;
+      margin: 0;
+    }
+  }
+}
+
+// Controls Card (Create Button + Premium Info)
+.controls-section {
+  margin-bottom: 24px;
+
+  .controls-card {
+    background: $card-bg;
+    backdrop-filter: blur(10px);
+    border-radius: $border-radius;
+    padding: 16px;
+    box-shadow: $shadow-light;
+    border: 1px solid $border-color;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+}
+
+// Premium Create Button
+.btn-material {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 50px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s ease;
+  box-shadow: $shadow-light;
+
+  &.btn-success {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: $shadow-hover;
+    }
+  }
+
+  &.disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+}
+
+.premium-badge {
+  background: linear-gradient(45deg, #ffd700, #ffb800);
+  color: #000;
+  font-size: 0.75rem;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-weight: bold;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+// Table Card
+.table-section {
+  .table-card {
+    background: $card-bg;
+    backdrop-filter: blur(10px);
+    border-radius: $border-radius;
+    overflow: hidden;
+    box-shadow: $shadow-light;
+    border: 1px solid $border-color;
+  }
+}
+
+.professional-table {
+  margin: 0;
+  font-size: 0.9rem;
+
+  thead {
+    background: linear-gradient(135deg, #2c3e50, #34495e);
+
+    th {
+      background-color: #667eea0d !important;
+      color: white;
+      font-weight: 600;
+      padding: 14px 12px;
+      text-transform: uppercase;
+      font-size: 0.8rem;
+      letter-spacing: 0.5px;
+    }
+  }
+
+  tbody {
+    tr {
+      transition: all 0.2s ease;
+
+      &:hover {
+        background-color: #667eea0d;
+      }
+    }
+
+    td {
+      padding: 14px 12px;
+      vertical-align: middle;
+    }
+  }
+
+  .badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+
+    &.badge-success { background: rgba(16, 185, 129, 0.15); color: #059669; border: 1px solid rgba(16, 185, 129, 0.3); }
+    &.badge-warning { background: rgba(245, 158, 11, 0.15); color: #d97706; border: 1px solid rgba(245, 158, 11, 0.3); }
+    &.badge-info    { background: rgba(59, 130, 246, 0.15); color: #3b82f6; border: 1px solid rgba(59, 130, 246, 0.3); }
+  }
+
+  .btn-group .btn {
+    padding: 6px 10px;
+    font-size: 0.8rem;
+  }
+}
+
+// Expanded Row - Exam Papers
+.exam-papers-details {
+  background: #f8fafc;
+  border-top: 2px solid #667eea;
+
+  h6 {
+    color: white;
+  }
+
+  .table {
+    font-size: 0.85rem;
+    background: white;
+
+    th {
+      background: #f1f5f9;
+      font-weight: 600;
+      color: white;
+    }
+
+    code {
+      background: #e2e8f0;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+    }
+  }
+}
+
+// Empty State
+.text-center i {
+  opacity: 0.4;
+}
+
+// Mobile Responsive (Same as Student Page)
+@media (max-width: 768px) {
+  .container-fluid { padding: 12px; }
+
+  .controls-card {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .professional-table {
+    thead { display: none; }
+
+    tbody tr {
+      display: block;
+      margin-bottom: 16px;
+      border: 1px solid $border-color;
+      border-radius: $border-radius;
+      padding: 16px;
+      background: white;
+      box-shadow: $shadow-light;
+
+      td {
+        display: block;
+        text-align: right;
+        padding: 8px 0;
+        border: none;
+
+        &::before {
+          content: attr(data-label) ": ";
+          float: left;
+          font-weight: 600;
+          color: #6b7280;
+        }
+
+        &:last-child { border-bottom: none; }
+      }
+
+      td[data-label="Actions"] {
+        text-align: center;
+        &::before { display: none; }
+      }
+    }
+  }
+}
