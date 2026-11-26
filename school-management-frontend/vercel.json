@@ -1,7 +1,8 @@
+
 {
   "framework": null,
   "buildCommand": "npm run build",
-  "outputDirectory": "dist/index.html",
+  "outputDirectory": "dist/mantis-free-angular-admin-template/browser",
   "rewrites": [
     {
       "source": "/(.*)",
