@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const SuperUser = require('../models/SuperUser');
+const SuperUser = require('../models/superuser');
 require('dotenv').config();
 
 exports.login = async (req, res) => {
@@ -23,8 +23,6 @@ exports.login = async (req, res) => {
     // Find user + SELECT password (overrides select: false)
     const superUser = await SuperUser.findOne(query).select('+password');
 
-    console.log('Found superUser:', superUser ? superUser.email : 'null');
-    console.log('Password fetched?', !!superUser?.password);  // DEBUG: true
 
     if (!superUser) {
       return res.status(401).json({ error: 'Invalid credentials' });

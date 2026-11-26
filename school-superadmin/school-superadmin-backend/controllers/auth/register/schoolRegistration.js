@@ -11,6 +11,7 @@ const PendingSchool = require('../../../models/pendingSchool');
 const Notification = require('../../../models/notification');
 const AuditLog = require('../../../models/auditLogs'); // corrected model name
 const subscriptionPlans = require('../../../utils/subscriptionPlans');
+const WhatsAppService = require('../../../services/whatsapp.service');
 
 // const registerSchool = async (req, res) => {
 //   const session = await mongoose.startSession();
@@ -579,6 +580,60 @@ const registerSchool = async (req, res) => {
       } catch (emailErr) {
         console.error('Email failed:', emailErr.message);
         throw { status: 500, message: 'Failed to send email. Check server logs.' };
+      }
+
+       /* ────────────────────── 14. SEND WHATSAPP NOTIFICATION ────────────────────── */
+      let whatsappResult = null;
+      let smsResult = null;
+      
+      try {
+        // Only send WhatsApp if school has whatsapp in preferred channel
+        if (preferredChannel === 'whatsapp' || preferredChannel === 'both') {
+          whatsappResult = await WhatsAppService.sendSchoolOnboarding(
+            {
+              name: schoolName,
+              code: finalCode
+            },
+            {
+              name: adminName,
+              username: username,
+              phone: normalizedMobileNo
+            }
+          );
+          
+          if (!whatsappResult.success) {
+            // WhatsApp failed, try SMS fallback
+            smsResult = await WhatsAppService.sendSMSFallback(
+              {
+                name: schoolName,
+                code: finalCode
+              },
+              {
+                name: adminName,
+                username: username,
+                phone: normalizedMobileNo
+              }
+            );
+          }
+        } else if (preferredChannel === 'sms') {
+          // Send SMS only
+          smsResult = await WhatsAppService.sendSMSFallback(
+            {
+              name: schoolName,
+              code: finalCode
+            },
+            {
+              name: adminName,
+              username: username,
+              phone: normalizedMobileNo
+            }
+          );
+        }
+
+        
+      } catch (notificationError) {
+        console.error('Notification sending failed:', notificationError);
+        // Don't throw error - notifications are not critical for school creation
       }
 
       /* ────────────────────── 14. WELCOME NOTIFICATION ────────────────────── */
