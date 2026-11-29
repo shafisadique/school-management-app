@@ -20,6 +20,11 @@ const userSchema = new mongoose.Schema({
   resetToken: { type: String },
   resetTokenExpires: { type: Date },
   status: { type: Boolean, default: true },
+  isDemo: {
+  type: Boolean,
+  default: false,
+  index: true
+},
   additionalInfo: { type: mongoose.Schema.Types.Mixed, default: {} }
 }, { timestamps: true });
 

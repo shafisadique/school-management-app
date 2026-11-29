@@ -252,10 +252,38 @@ const authMiddleware = async (req, res, next) => {
     }
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    // latest comment oon 11/27/2026
+    // const user = await User.findById(decoded.userId).select('-password');
+    // if (!user) {
+    //   return res.status(401).json({ message: 'Unauthorized. User not found.' });
+    // }
+
+    //added new one 
     const user = await User.findById(decoded.userId).select('-password');
-    if (!user) {
-      return res.status(401).json({ message: 'Unauthorized. User not found.' });
-    }
+      if (!user) {
+        return res.status(401).json({
+          message: 'Unauthorized. User not found.'
+        });
+      }
+
+      if (!user.status) {
+        return res.status(403).json({
+          message: 'Your account is inactive.'
+        });
+      }
+
+      // Recruiter demo accounts are strictly read-only.
+      if (
+        user.isDemo &&
+        !['GET', 'HEAD', 'OPTIONS'].includes(req.method)
+      ) {
+        return res.status(403).json({
+          success: false,
+          message: 'Demo access is read-only. You cannot modify records.',
+          code: 'DEMO_READ_ONLY'
+        });
+      }
+
 
     // WHITELIST — allow subscription actions even if blocked
     const WHITELIST_ROUTES = [
@@ -303,6 +331,7 @@ const authMiddleware = async (req, res, next) => {
     req.user = {
       id: user._id.toString(),
       role: user.role,
+      isDemo: user.isDemo === true,
       schoolId: user.schoolId?.toString(),
       activeAcademicYear: school.activeAcademicYear.toString(),
       subscriptionStatus: activeSub ? 'active' : 'none',

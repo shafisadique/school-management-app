@@ -15,6 +15,9 @@ dotenv.config();
 
 const app = express();
 
+const dns = require('dns');
+dns.setServers(['8.8.8.8', '8.8.4.4']);
+
 // ==================== MONGOOSE ====================
 mongoose.connect(process.env.MONGODB_URI)
   .then(() => logger.info('Connected to MongoDB'))
@@ -35,7 +38,7 @@ const upload = multer({ storage });
 // ==================== CORS & SECURITY ====================
   const allowedOrigins = process.env.ALLOWED_ORIGINS 
     ? process.env.ALLOWED_ORIGINS.split(',').map(o => o.trim())
-    : ['https://edglobe-from-novuspark-app.vercel.app','http://localhost:4300'];
+    : ['https://edglobe-from-novuspark-app.vercel.app','http://localhost:4300','http://localhost:5675'];
 
 app.use(cors({
   origin: allowedOrigins,
