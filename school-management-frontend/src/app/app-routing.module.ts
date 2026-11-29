@@ -9,6 +9,7 @@ import { AuthGuard } from './theme/shared/guard/auth.guard';
 import { PageNotFoundComponent } from './theme/shared/page-not-found/page-not-found.component';
 import { ReportsComponent } from './demo/component/advance-component/reports/reports/reports.component';
 import { ConfirmationComponent } from './demo/pages/authentication/auth-register/confirmation.component';
+import { HomeGuard } from './theme/shared/guard/home.guard';
 
 export const routes: Routes = [
   {
@@ -23,10 +24,17 @@ export const routes: Routes = [
     path: 'auth/reset-password',
     loadComponent: () => import('./authentication/reset-password/reset-password.component').then((c) => c.ResetPasswordComponent)
   },
+
   {
     path: 'settings/change-password',
     loadComponent: () => import('./authentication/change-password/change-password.component').then((c) => c.ChangePasswordComponent), canActivate:[AuthGuard]
   },
+  {
+  path: '',
+  canActivate: [HomeGuard],
+  pathMatch: 'full',
+  children: []
+},
     
   {
     path: '',
