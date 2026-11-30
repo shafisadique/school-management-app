@@ -30,7 +30,7 @@ export class AuthLoginComponent {
     private toastrService: ToastrService
   ) {
     this.loginForm = this.fb.group({
-      username: ['', [Validators.required, Validators.email]],
+      username: ['', [Validators.required]],
       password: ['', Validators.required],
     });
 
@@ -56,18 +56,47 @@ togglePasswordVisibility() {
     const { username, password } = this.loginForm.value;
     this.authService.login(username, password).subscribe({
       next: () => {
+        // comment on  11/29/2026
+        // const role = this.authService.getUserRole();
+        // if (role === 'superadmin') {
+        //   this.router.navigate(['/auth/register']);
+        // } else if (role === 'admin') {
+        //   this.router.navigate(['/']);
+        // } else if (role === 'teacher') {
+        //    this.router.navigate(['/teacher-dashboard']);
+        // }else if (role === 'student') {
+        //    this.router.navigate(['/student-dashboard']);
+        //   }else {
+        //   this.router.navigate(['/']);
+        // }
         const role = this.authService.getUserRole();
-        if (role === 'superadmin') {
-          this.router.navigate(['/auth/register']);
-        } else if (role === 'admin') {
-          this.router.navigate(['/']);
-        } else if (role === 'teacher') {
-           this.router.navigate(['/teacher-dashboard']);
-        }else if (role === 'student') {
-           this.router.navigate(['/student-dashboard']);
-          }else {
-          this.router.navigate(['/']);
+        switch (role) {
+          case 'superadmin':
+            this.router.navigate(['/auth/register']);
+            break;
+
+          case 'admin':
+            this.router.navigate(['/dashboard/default']);
+            break;
+
+          case 'teacher':
+            this.router.navigate(['/teacher-dashboard']);
+            break;
+
+          case 'student':
+            this.router.navigate(['/student-dashboard']);
+            break;
+
+          case 'parent':
+            this.router.navigate(['/parent-dashboard']);
+            break;
+
+          default:
+            this.authService.logOut();
+            this.router.navigate(['/auth/login']);
+            break;
         }
+
         this.toastrService.success('Login Success', 'Welcome!');
         this.isLoading = false;
         this.isDisable = false;
