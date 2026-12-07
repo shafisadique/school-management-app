@@ -15,15 +15,25 @@ const Subscription = require('../../models/subscription');
 const auditLogs = require('../../models/auditLogs');
 const { paymentSchema, orderSchema, sanitizeInput } = require('../../validation/feeValidation');
 const SMSService = require('../../utils/smsProvider')
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID,
-  key_secret: process.env.RAZORPAY_KEY_SECRET
-});
+const razorpay =
+  process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET
+    ? new Razorpay({
+        key_id: process.env.RAZORPAY_KEY_ID,
+        key_secret: process.env.RAZORPAY_KEY_SECRET
+      })
+    : null;
 
 
 exports.createPaymentOrder = async (req, res) => {
-  const session = await mongoose.startSession();
-  try {
+    if (!razorpay) {
+      return res.status(503).json({
+        success: false,
+        message: 'Online payment is not available in this demo.'
+      });
+    }
+
+    const session = await mongoose.startSession();
+    try {
     await session.withTransaction(async () => {
       // Validate input
       const { error, value } = orderSchema.validate(req.body);
