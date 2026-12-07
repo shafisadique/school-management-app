@@ -6,10 +6,18 @@ const authMiddleware = require('../middleware/authMiddleware');
 const crypto = require('crypto');
 const School = require('../models/school');
 
-const rzp = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID,
-  key_secret: process.env.RAZORPAY_KEY_SECRET
-});
+// const rzp = new Razorpay({
+//   key_id: process.env.RAZORPAY_KEY_ID,
+//   key_secret: process.env.RAZORPAY_KEY_SECRET
+// });
+
+const rzp =
+  process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET
+    ? new Razorpay({
+        key_id: process.env.RAZORPAY_KEY_ID,
+        key_secret: process.env.RAZORPAY_KEY_SECRET
+      })
+    : null;
 
 const PLANS = {
   trial: { name: "Free Trial", price: 0, duration: 14, sms: 100, whatsapp: 50, priority: 1 },
@@ -280,7 +288,14 @@ router.post('/upgrade', authMiddleware, async (req, res) => {
 
     await newSub.save();
 
+    // if (paymentMethod === 'razorpay') {
     if (paymentMethod === 'razorpay') {
+      if (!rzp) {
+        return res.status(503).json({
+          success: false,
+          message: 'Online payment is currently unavailable in the demo.'
+        });
+      }
       const order = await rzp.orders.create({
         amount: price * 100,
         currency: 'INR',
@@ -309,6 +324,11 @@ router.post('/upgrade', authMiddleware, async (req, res) => {
 // POST /api/subscriptions/verify-payment - Verify Razorpay payment
 router.post('/verify-payment', authMiddleware, async (req, res) => {
   try {
+    if (!process.env.RAZORPAY_KEY_SECRET) {
+      return res.status(503).json({
+        message: 'Payment verification is unavailable in the demo.'
+      });
+    }
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature, subscriptionId } = req.body;
 
     const sign = crypto
@@ -340,6 +360,11 @@ router.post('/verify-payment', authMiddleware, async (req, res) => {
 // POST /api/subscriptions/webhook - Razorpay webhook for payment confirmation
 router.post('/webhook', express.raw({ type: 'application/json' }), async (req, res) => {
   try {
+    if (!process.env.RAZORPAY_WEBHOOK_SECRET) {
+      return res.status(503).json({
+        message: 'Payment webhook is unavailable.'
+      });
+    }
     const signature = req.headers['x-razorpay-signature'];
     const body = req.body.toString();
 
@@ -462,8 +487,10 @@ router.post('/cancel-upgrade', authMiddleware, async (req, res) => {
     }
 
     // Optional: Cancel Razorpay order (API call)
-    await rzp.orders.cancel(orderId);
-
+    // await rzp.orders.cancel(orderId);
+    if (rzp) {
+      await rzp.orders.cancel(orderId);
+    }
     res.json({ 
       success: true, 
       message: 'Upgrade cancelled – pending sub removed. Features restored.' 
